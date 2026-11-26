@@ -43,6 +43,27 @@ async function icon(Comp, color, size = 256) {
   const chartBase = { catAxisLabelColor: H.gray, valAxisLabelColor: H.gray, catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt",
     dataLabelFontFace: "+mn-lt", legendFontFace: "+mn-lt", catAxisLabelFontSize: 11, valAxisLabelFontSize: 10, dataLabelFontSize: 10,
     valGridLine: { color: "E6E1F0", size: 0.5 }, catGridLine: { style: "none" }, dataLabelColor: H.ink };
+  const fs = require("fs");
+  // ảnh vừa khung (x, y, w, h), giữ tỉ lệ, căn giữa
+  const pic = (s, file, x, y, w, h, alt) => {
+    const b = fs.readFileSync(path.join(__dirname, "fig", file)); const iw = b.readUInt32BE(16), ih = b.readUInt32BE(20);
+    let ww = w, hh = w * ih / iw; if (hh > h) { hh = h; ww = h * iw / ih; }
+    s.addImage({ path: path.join(__dirname, "fig", file), x: x + (w - ww) / 2, y: y + (h - hh) / 2, w: ww, h: hh, altText: alt || file });
+  };
+  // slide: ảnh trái + thẻ ghi chú phải
+  const figSlide = (section, title, file, alt, bullets, note, big) => {
+    const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: section });
+    s.addText(title, { placeholder: "title" });
+    pic(s, file, 0.4, 1.2, 6.35, 3.85, alt);
+    card(s, 6.95, 1.3, 2.6, 3.65, H.mist);
+    const runs = [];
+    if (big) runs.push({ text: big[0], options: { fontFace: "Cambria", fontSize: 30, bold: true, color: H.coral, breakLine: true } },
+      { text: big[1], options: { fontSize: 12, color: H.gray, breakLine: true } }, { text: " ", options: { fontSize: 6, breakLine: true } });
+    bullets.forEach((t, i) => runs.push({ text: t, options: { bullet: true, breakLine: i < bullets.length - 1 } }));
+    T(s, runs, { x: 7.1, y: 1.45, w: 2.3, h: 3.4, fontSize: 12, valign: "top", paraSpaceAfter: 5 });
+    if (note) NOTE(s, note);
+    return s;
+  };
 
   // 1 ── Tiêu đề
   pres.addSection({ title: "Mở đầu" });
@@ -88,6 +109,31 @@ async function icon(Comp, color, size = 256) {
   T(s, "Mỗi sự kiện gắn ngữ cảnh: buổi · ngày thường/cuối tuần · mùa · dịp lễ (Tết, Trung thu, Vu Lan, 30/4, 2/9…)", { x: 0.5, y: 4.55, w: 9, h: 0.4, fontSize: 13, color: H.gray });
   NOTE(s, "Luật bot dồn dập ban đầu loại nhầm 17% bình luận vì fan bình luận dồn trên cùng MV; sửa thành đếm số video khác nhau.");
 
+  // 3a–3e ── EDA (ảnh)
+  const SD = "Dữ liệu và phương pháp";
+  figSlide(SD, "Làm sạch: 8 luật lọc spam", "e7_spam.png", "Số bình luận bị loại theo từng luật",
+    ["Ngoài khoảng thời gian: 54.779", "Link, SĐT, quảng cáo: 14.604", "Sao chép hàng loạt: 8.578", "Bot dồn dập: 6.437", "Chủ kênh tự bình luận: 4.380"],
+    "Luật bot ban đầu đếm số bình luận trong 10 phút, loại nhầm 17%; sửa thành đếm số video khác nhau còn 0,17%.", ["97,6%", "bình luận được giữ lại"]);
+  figSlide(SD, "Dữ liệu rất thưa và có đuôi dài", "e2_phan_bo.png", "Phân bố số bài mỗi người và số người mỗi bài, thang log",
+    ["69,5% người nghe chỉ có 1 bài", "Chỉ 2% (18.344 người) có ≥ 10 bài", "1% bài hot nhất chiếm 46,6% tương tác", "Mật độ ma trận 0,0125%"],
+    "Hai phân bố gần thẳng trên thang log–log: dạng luỹ thừa. Hệ quả: bắt buộc xử lý người dùng mới và chống thiên lệch về bài quá phổ biến.", ["1,95", "bài trung bình mỗi người"]);
+  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: SD });
+  s.addText("Hoạt động bị chi phối bởi sự kiện phát hành", { placeholder: "title" });
+  pic(s, "e1_theo_thang.png", 0.5, 1.15, 9.0, 3.3, "Số sự kiện theo tháng");
+  T(s, [{ text: "Đỉnh 06/2025: 368.474 sự kiện · thấp nhất 05/2026: 69.960. ", options: { bold: true, color: H.plum } },
+    { text: "Các đỉnh trùng với MV lớn và chương trình âm nhạc truyền hình; playlist chỉ chiếm 1,3% sự kiện.", options: { color: H.gray } }],
+    { x: 0.5, y: 4.55, w: 9, h: 0.55, fontSize: 13, valign: "top" });
+  NOTE(s, "Biến động mạnh theo tháng → đánh giá phải theo từng tháng, có khoảng tin cậy, không gộp một tập test duy nhất.");
+  figSlide(SD, "Người nghe bình luận ngay khi bài vừa ra", "e6_tuoi_bai.png", "Tuổi bài khi người nghe tương tác lần đầu",
+    ["70,4% trong vòng 7 ngày", "80,5% trong vòng 30 ngày", "Chỉ 7,3% cho bài trên 1 năm", "→ Độ mới phải tính đúng tại thời điểm gợi ý"],
+    "Phát hiện quan trọng nhất của EDA: hành vi mang tính fandom, theo dõi nghệ sĩ và phản hồi ngay khi có sản phẩm mới.", ["47,2%", "tương tác trong 1 ngày đầu"]);
+  figSlide(SD, "Buổi tối và Chủ nhật sôi động nhất", "e3_buoi_thu.png", "Tỉ lệ sự kiện theo thứ và buổi",
+    ["Tối 29,9% · khuya 18,8%", "Sáng 17,8% · chiều 17,0% · trưa 16,5%", "Cuối tuần 31,5% (kỳ vọng 28,6%)", "Dịp lễ chiếm 5,8% sự kiện"],
+    "Ngữ cảnh thời gian có biến động rõ → đáng kiểm tra vai trò trong gợi ý.", ["5,0%", "ô cao nhất: tối Chủ nhật"]);
+  figSlide(SD, "V-Pop áp đảo lượt tương tác", "e4_the_loai.png", "Tỉ lệ số bài và tỉ lệ sự kiện theo thể loại",
+    ["V-Pop: 29,5% số bài nhưng 77,8% sự kiện", "Bolero: 24% số bài, chỉ 2,6% sự kiện", "13 nhóm thể loại suy từ tiêu đề và kênh"],
+    "Mất cân đối thể loại khiến đặc trưng thể loại ít phân biệt giữa các bài phổ biến.", null);
+
   // 4 ── Kiến trúc
   s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Dữ liệu và phương pháp" });
   s.addText("Kiến trúc hệ thống", { placeholder: "title" });
@@ -128,6 +174,14 @@ async function icon(Comp, color, size = 256) {
     { x: 6.6, y: 3.1, w: 2.9, h: 1.4, fontSize: 13, valign: "top" });
   NOTE(s, "LightGCN học trên đồ thị người–bài; luật nghệ sĩ quen gần như không gợi ý được nghệ sĩ mới (0%), LightGCN động đạt 9,2%.");
 
+  const SM = "Mô hình và kết quả";
+  figSlide(SM, "Huấn luyện LightGCN: chọn half-life và epoch", "t1_lightgcn_epoch.png", "Recall@20 theo epoch và half-life",
+    ["Chỉnh trên tháng 01–04/2026", "Half-life 60 ngày tốt nhất ở mọi epoch, đỉnh ở epoch 30", "Không suy giảm: 0,322 ở epoch 60", "GPU T4: 13–18 phút mỗi lần, tổng ~8,7 giờ"],
+    "Mỗi tháng huấn luyện lại từ đầu chỉ với dữ liệu trước tháng đó. 64 chiều, 3 lớp, Adam 1e-3, BPR.", ["0,355", "Recall@20 (half-life 60, epoch 30)"]);
+  figSlide(SM, "LightGCN động thắng cả 10/10 tháng", "t2_lightgcn_thang.png", "Recall@20 theo tháng",
+    ["Vùng tô: tháng chỉnh tham số", "Mức tăng lớn nhất tháng 07–08: +6,2 và +8,5 điểm", "Gu thay đổi nhanh → trọng số thời gian phát huy"],
+    "Kết quả chỉ trên người và bài đã có trong đồ thị (6–13% cặp mới mỗi tháng); toàn hệ thống đánh giá trên mọi truy vấn.", ["10/10", "tháng vượt LightGCN thường"]);
+
   // 7 ── Hệ ba tầng
   s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Mô hình và kết quả" });
   s.addText("Hệ ba tầng: 6 tiêu chí, hai nguồn trọng số", { placeholder: "title" });
@@ -145,6 +199,18 @@ async function icon(Comp, color, size = 256) {
   T(s, "Thử 157 bộ trọng số trên 01–04: độ mới chiếm 67–92% → chính xác hơn (49,4%) nhưng chỉ đẩy bài mới", { x: 5.6, y: 3.5, w: 3.7, h: 0.95, fontSize: 13, valign: "top" });
   T(s, "→ Đánh đổi chính xác ↔ khai thác kho nhạc: quyết định của người vận hành", { x: 0.5, y: 4.75, w: 9, h: 0.4, fontSize: 14, bold: true, color: H.coral });
   NOTE(s, "Bài mới của nghệ sĩ quen = đã từng nghe nghệ sĩ × độ mới — đúng hành vi fandom. Ngữ cảnh: λ* = 0 sau khi tính đúng độ mới.");
+
+  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: SM });
+  s.addText("Hiệu chỉnh 157 bộ trọng số và chọn λ", { placeholder: "title" });
+  pic(s, "t3_hieu_chinh.png", 0.35, 1.15, 4.6, 2.6, "HitRate@20 của 157 bộ trọng số theo nhánh");
+  pic(s, "t4_lambda.png", 5.05, 1.15, 4.6, 2.6, "HitRate@20 theo hệ số ngữ cảnh lambda");
+  T(s, "◆ AHP chuyên gia   ★ bộ được chọn", { x: 0.35, y: 3.75, w: 4.6, h: 0.3, fontSize: 11, color: H.gray, align: "center" });
+  T(s, "Tăng λ làm HitRate giảm ở cả 3 nhánh → λ* = 0", { x: 5.05, y: 3.75, w: 4.6, h: 0.3, fontSize: 11, color: H.gray, align: "center" });
+  card(s, 0.5, 4.15, 9, 0.85, H.mist);
+  T(s, [{ text: "AHP → bộ tốt nhất (tháng 01–04): ", options: { bold: true, color: H.plum } },
+    { text: "mới 0,305 → 0,460 · ít 0,413 → 0,626 · đủ 0,521 → 0,627. Bộ được chọn dồn 67–92% trọng số cho độ mới.", options: {} }],
+    { x: 0.7, y: 4.2, w: 8.6, h: 0.75, fontSize: 13, valign: "middle" });
+  NOTE(s, "Mẫu 20.000 truy vấn mỗi tháng, xếp hạng y hệt lúc báo cáo (top-100, 3 bài/nghệ sĩ, top-20). 150 bộ ngẫu nhiên theo Dirichlet + bộ chuyên gia + 6 bộ mẫu.");
 
   // 8 ── Ngữ cảnh cá nhân — phát hiện dữ liệu
   s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Mô hình và kết quả" });
@@ -178,6 +244,10 @@ async function icon(Comp, color, size = 256) {
     { x: 0.75, y: 3.8, w: 8.5, h: 0.95, fontSize: 13, valign: "middle" });
   NOTE(s, "CF và ngữ cảnh tách hai tầng: dữ liệu ngữ cảnh mỗi người rất thưa, đưa vào đồ thị sẽ làm loãng tín hiệu CF. Cây quyết định tự học tương tác phi tuyến.");
 
+  figSlide(SM, "Huấn luyện LightGBM LambdaRank", "t6_dac_trung.png", "15 đặc trưng quan trọng nhất theo gain",
+    ["4 × 25.000 truy vấn, ~2,9 triệu dòng", "Train 01–03, dừng sớm trên 04", "Nhãn 1 = bài thật, 0 = 40 ứng viên khác", "Dừng ở 31 cây, 26 giây CPU", "Tuổi bài, độ mới, độ hot ≈ 57% gain; cam = ngữ cảnh"],
+    "Tham số: learning rate 0,05; 63 lá; min 100 mẫu/lá; lấy mẫu 0,8; L2 = 1. Biến phân loại: thể loại, nhánh, buổi, ngày, mùa, dịp lễ. Bài thật nằm trong ứng viên ở 70–73% truy vấn.", ["0,746", "NDCG@20 tập kiểm định"]);
+
   // 10 ── Kết quả chính
   s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Mô hình và kết quả" });
   s.addText("Mô hình xếp hạng đạt 56,0% — tốt nhất", { placeholder: "title" });
@@ -197,6 +267,10 @@ async function icon(Comp, color, size = 256) {
     { text: "Bài cũ: 18% ", options: { bold: true, color: H.plum } }, { text: "(hiệu chỉnh chỉ 6,5%)", options: {} }],
     { x: 6.85, y: 2.95, w: 2.65, h: 1.9, fontSize: 13, valign: "top", paraSpaceAfter: 6 });
   NOTE(s, "Tất cả chênh lệch có ý nghĩa thống kê. Chỉ thua luật nghệ sĩ quen 0,9 điểm % ở nhánh người nghe lâu năm. AHP chuyên gia vẫn mạnh nhất với bài cũ (26%).");
+
+  figSlide(SM, "Dẫn đầu ổn định qua cả 6 tháng", "t5_xephang_thang.png", "HitRate@20 theo tháng báo cáo",
+    ["Đứng đầu 6/6 tháng 05–10/2026", "Tháng 08: cao nhất mọi hệ (nhiều bài lớn ra mắt)", "Cuối tuần: +11,6 điểm so với hiệu chỉnh", "Dẫn đầu ở mọi buổi trong ngày"],
+    "Số truy vấn mỗi tháng từ 36.183 (05) đến 137.340 (09).", ["6/6", "tháng đứng đầu"]);
 
   // 11 ── Ngữ cảnh đóng góp bao nhiêu
   s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Mô hình và kết quả" });
