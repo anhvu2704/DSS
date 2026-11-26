@@ -1,0 +1,13 @@
+﻿so sánh,nhánh,chênh,KTC95,
+3 tầng · hiệu chỉnh + ngữ cảnh − 3 tầng · hiệu chỉnh (không ngữ cảnh),tất cả,0.0,"[+0.0000, +0.0000]",≈
+3 tầng · hiệu chỉnh + ngữ cảnh − 3 tầng · hiệu chỉnh (không ngữ cảnh),mới,0.0,"[+0.0000, +0.0000]",≈
+3 tầng · hiệu chỉnh + ngữ cảnh − 3 tầng · hiệu chỉnh (không ngữ cảnh),ít,0.0,"[+0.0000, +0.0000]",≈
+3 tầng · hiệu chỉnh + ngữ cảnh − 3 tầng · hiệu chỉnh (không ngữ cảnh),đủ,0.0,"[+0.0000, +0.0000]",≈
+3 tầng · hiệu chỉnh + ngữ cảnh − Nghệ sĩ quen → bài mới,tất cả,0.0414924547594875,"[+0.0399, +0.0429]",✅
+3 tầng · hiệu chỉnh + ngữ cảnh − Nghệ sĩ quen → bài mới,mới,0.10054166851662745,"[+0.0988, +0.1022]",✅
+3 tầng · hiệu chỉnh + ngữ cảnh − Nghệ sĩ quen → bài mới,ít,0.021111373567969764,"[+0.0182, +0.0239]",✅
+3 tầng · hiệu chỉnh + ngữ cảnh − Nghệ sĩ quen → bài mới,đủ,-0.07221686878420393,"[-0.0761, -0.0687]",❌
+3 tầng · hiệu chỉnh (không ngữ cảnh) − 3 tầng · AHP chuyên gia,tất cả,0.08859607945882413,"[+0.0867, +0.0905]",✅
+3 tầng · hiệu chỉnh (không ngữ cảnh) − 3 tầng · AHP chuyên gia,mới,0.12386597404135033,"[+0.1215, +0.1262]",✅
+3 tầng · hiệu chỉnh (không ngữ cảnh) − 3 tầng · AHP chuyên gia,ít,0.07846344632101099,"[+0.0753, +0.0816]",✅
+3 tầng · hiệu chỉnh (không ngữ cảnh) − 3 tầng · AHP chuyên gia,đủ,0.01753604479918547,"[+0.0129, +0.0220]",✅

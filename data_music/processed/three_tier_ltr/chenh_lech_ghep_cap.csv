@@ -1,0 +1,13 @@
+﻿so sánh,ý nghĩa,nhánh,chênh,KTC95,
+LTR · ngữ cảnh cá nhân − Nghệ sĩ quen → bài mới,mô hình mới vs Nghệ sĩ quen → bài mới,tất cả,0.10699249296784312,"[+0.1056, +0.1086]",✅
+LTR · ngữ cảnh cá nhân − Nghệ sĩ quen → bài mới,mô hình mới vs Nghệ sĩ quen → bài mới,mới,0.17111767230534713,"[+0.1692, +0.1729]",✅
+LTR · ngữ cảnh cá nhân − Nghệ sĩ quen → bài mới,mô hình mới vs Nghệ sĩ quen → bài mới,ít,0.08004606117869376,"[+0.0776, +0.0828]",✅
+LTR · ngữ cảnh cá nhân − Nghệ sĩ quen → bài mới,mô hình mới vs Nghệ sĩ quen → bài mới,đủ,-0.009081653060853439,"[-0.0126, -0.0057]",❌
+LTR · ngữ cảnh cá nhân − 3 tầng · AHP chuyên gia,mô hình mới vs 3 tầng · AHP chuyên gia,tất cả,0.15409611766717976,"[+0.1523, +0.1558]",✅
+LTR · ngữ cảnh cá nhân − 3 tầng · AHP chuyên gia,mô hình mới vs 3 tầng · AHP chuyên gia,mới,0.19444197783007,"[+0.1922, +0.1965]",✅
+LTR · ngữ cảnh cá nhân − 3 tầng · AHP chuyên gia,mô hình mới vs 3 tầng · AHP chuyên gia,ít,0.13739813393173497,"[+0.1345, +0.1403]",✅
+LTR · ngữ cảnh cá nhân − 3 tầng · AHP chuyên gia,mô hình mới vs 3 tầng · AHP chuyên gia,đủ,0.08067126052253595,"[+0.0761, +0.0849]",✅
+LTR · ngữ cảnh cá nhân − 3 tầng · hiệu chỉnh,mô hình mới vs 3 tầng · hiệu chỉnh (hệ cũ tốt nhất),tất cả,0.06550003820835562,"[+0.0644, +0.0667]",✅
+LTR · ngữ cảnh cá nhân − 3 tầng · hiệu chỉnh,mô hình mới vs 3 tầng · hiệu chỉnh (hệ cũ tốt nhất),mới,0.07057600378871969,"[+0.0690, +0.0722]",✅
+LTR · ngữ cảnh cá nhân − 3 tầng · hiệu chỉnh,mô hình mới vs 3 tầng · hiệu chỉnh (hệ cũ tốt nhất),ít,0.058934687610723985,"[+0.0570, +0.0610]",✅
+LTR · ngữ cảnh cá nhân − 3 tầng · hiệu chỉnh,mô hình mới vs 3 tầng · hiệu chỉnh (hệ cũ tốt nhất),đủ,0.06313521572335049,"[+0.0603, +0.0658]",✅
