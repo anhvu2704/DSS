@@ -56,6 +56,18 @@ BIGDATA/
 
 ## 2. Cần tải những gì để chạy demo
 
+> **Cách nhanh nhất:** repo GitHub đã có sẵn toàn bộ dữ liệu cần cho demo. Các file `.parquet` và `.npz` được lưu bằng **Git LFS**, nên cần cài [Git LFS](https://git-lfs.com) trước khi clone:
+> ```bash
+> git lfs install
+> git clone https://github.com/anhvu2704/DSS.git
+> cd DSS/demo/web_dss && python server.py      # Windows: nhấp đúp chay_web.bat
+> ```
+> Các file `chay_web.bat` và `chay_demo.bat` tự tìm thư mục `data_music/` trong repo, nên không cần đặt `DATA_DIR`. Nếu chạy bằng lệnh `python` trực tiếp, đặt `DATA_DIR` trỏ tới `DSS/data_music` (xem mục 3.3).
+>
+> Nếu clone mà không có Git LFS, các file `.parquet` chỉ là con trỏ vài trăm byte. Khi đó cài Git LFS rồi chạy `git lfs pull` trong thư mục repo.
+
+Phần dưới đây liệt kê từng file, dùng khi tải thủ công (ví dụ từ Google Drive).
+
 Demo **không cần train lại**. Chỉ cần mã nguồn demo và các file dữ liệu, kết quả mô hình đã có sẵn (tổng khoảng **230 MB**).
 
 ### 2.1. Mã nguồn
