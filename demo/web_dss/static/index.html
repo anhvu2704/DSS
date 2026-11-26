@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Melodia DSS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/app.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<aside class="side">
+  <div class="brand"><div class="logo">♪</div><div><b>Melodia</b><span>DSS âm nhạc Việt</span></div></div>
+  <nav>
+    <a data-page="me"><i>👤</i>Người dùng demo <span class="new">mới</span></a>
+    <a data-page="rec" class="active"><i>🎧</i>Gợi ý cho người nghe</a>
+    <a data-page="edit"><i>📅</i>Lịch biên tập dịp lễ</a>
+    <a data-page="line"><i>🤝</i>Gợi ý hợp tác</a>
+    <a data-page="eval"><i>📊</i>Kết quả đánh giá</a>
+    <a data-page="how"><i>💡</i>Cách hệ thống hoạt động</a>
+  </nav>
+  <div class="side-foot" id="stats"></div>
+</aside>
+
+<main>
+<!-- ═════════════ GỢI Ý ═════════════ -->
+<section id="page-rec" class="page active">
+  <header class="ph">
+    <div><h1>Gợi ý cho người nghe</h1><p>Chọn một người nghe và một thời điểm. Hệ thống chỉ dùng dữ liệu <b>trước</b> thời điểm đó rồi gợi ý; dấu ✅ là bài người đó <b>thật sự</b> nghe trong 7 ngày sau.</p></div>
+  </header>
+
+  <div class="toolbar card">
+    <label>Ngày<input type="date" id="r-date"></label>
+    <label>Giờ <b id="r-hour-v">20:00</b><input type="range" id="r-hour" min="0" max="23" value="20"></label>
+    <div class="seg" id="r-strat"></div>
+    <button class="btn primary" id="r-go">Gợi ý ngay</button>
+    <button class="btn ghost" id="r-cmp">So sánh chiến lược</button>
+  </div>
+
+  <div class="rec-layout">
+    <div class="col-left">
+      <div class="card">
+        <div class="card-h"><h3>Người nghe</h3><button class="link" id="r-reload">↻ đổi mẫu</button></div>
+        <div class="tabs" id="r-gtabs"></div>
+        <div class="ulist" id="r-users"></div>
+        <div class="custom-id"><input id="r-uid" placeholder="hoặc dán user_id…"><button class="btn small" id="r-uid-go">Dùng</button></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h3>What-if · ngữ cảnh</h3><span class="hint" title="Giả định ngữ cảnh khác để xem gợi ý thay đổi ra sao">?</span></div>
+        <label class="fl">Buổi<select id="r-dp"></select></label>
+        <label class="fl">Ngày trong tuần<select id="r-we"><option value="tự động">Tự động</option><option>ngày thường</option><option>cuối tuần</option></select></label>
+        <label class="fl">Dịp lễ<select id="r-hol"></select></label>
+        <label class="fl">Độ mạnh ngữ cảnh λ <b id="r-lam-v">0</b><input type="range" id="r-lam" min="0" max="8" step="0.5" value="0"></label>
+        <p class="mini">λ = 0: dùng đúng trọng số đã hiệu chỉnh. Kéo λ lên để ngữ cảnh (buổi, dịp lễ…) ảnh hưởng mạnh hơn. Không áp dụng cho chiến lược 🧠 (mô hình tự học).</p>
+      </div>
+
+      <div class="card">
+        <details id="r-wbox"><summary><h3>Trọng số tuỳ chỉnh</h3></summary>
+          <p class="mini">Chỉ dùng khi chọn chiến lược <b>Tuỳ chỉnh</b>.</p>
+          <div id="r-weights"></div>
+        </details>
+        <div class="row2">
+          <label class="fl">Tối đa bài/nghệ sĩ <b id="r-cap-v">3</b><input type="range" id="r-cap" min="1" max="20" value="3"></label>
+          <label class="fl">Số bài <b id="r-k-v">20</b><input type="range" id="r-k" min="5" max="40" value="20"></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-main">
+      <div id="r-profile"></div>
+      <div id="r-compare"></div>
+      <div class="grid" id="r-grid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ NGƯỜI DÙNG DEMO ═════════════ -->
+<section id="page-me" class="page">
+  <header class="ph"><div><h1>Người dùng demo</h1><p>Tạo một người nghe mới, chọn thể loại yêu thích, rồi bấm <b>▶ Xem</b> để nghe — mỗi bài xem được ghi vào lịch sử và <b>mô hình gợi ý lại ngay</b>.</p></div></header>
+
+  <div id="me-onboard" class="card onboard">
+    <h2>👋 Xin chào! Bạn thích nghe gì?</h2>
+    <p class="mini" style="font-size:13px">Chọn vài thể loại để hệ thống biết khởi đầu (có thể bỏ qua). Sau đó mỗi bài bạn xem sẽ giúp gợi ý đúng gu hơn.</p>
+    <label class="fl" style="max-width:340px">Tên hiển thị<input id="me-name" placeholder="vd: Minh Anh" maxlength="30"></label>
+    <div class="chips" id="me-genres"></div>
+    <button class="btn primary" id="me-start">Bắt đầu nghe →</button>
+  </div>
+
+  <div id="me-app" class="hidden">
+    <div class="toolbar card">
+      <label>Ngày<input type="date" id="me-date"></label>
+      <label>Giờ <b id="me-hour-v">20:00</b><input type="range" id="me-hour" min="0" max="23" value="20"></label>
+      <div class="seg" id="me-strat"></div>
+      <button class="btn ghost" id="me-edit">✏️ Đổi thể loại</button>
+      <button class="btn ghost" id="me-reset">↺ Tạo người dùng mới</button>
+    </div>
+    <div class="rec-layout">
+      <div class="col-left">
+        <div class="card"><div class="card-h"><h3>🎵 Lịch sử phiên</h3><button class="link" id="me-clear">xoá hết</button></div>
+          <div id="me-hist" class="hlist"></div>
+          <p class="mini">Bài mới xem nằm trên cùng. Bấm ✕ để bỏ một bài — gợi ý cập nhật ngay.</p></div>
+        <div class="card"><div class="card-h"><h3>Thể loại đã chọn</h3></div><div id="me-gsel" class="chips" style="margin:0"></div></div>
+      </div>
+      <div class="col-main">
+        <div class="card search">
+          <div class="sbox"><span>🔎</span><input id="me-q" placeholder="Tìm bài hát hoặc nghệ sĩ… (gõ không dấu cũng được, vd: son tung, mua thu)"><button class="btn primary" id="me-qgo">Tìm</button></div>
+          <div id="me-sres"></div>
+        </div>
+        <div id="me-profile"></div>
+        <div id="me-change"></div>
+        <div class="grid" id="me-grid"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ LỊCH BIÊN TẬP ═════════════ -->
+<section id="page-edit" class="page">
+  <header class="ph"><div><h1>Lịch biên tập theo dịp lễ</h1><p>Dịp nào nên đẩy bài nào, thể loại nào hợp khung giờ nào — học từ 2 năm comment.</p></div></header>
+  <div class="chips" id="e-hols"></div>
+  <div id="e-hero"></div>
+  <div class="card"><div class="card-h"><h3>📈 Đường cong dịp lễ — nhóm bài có từ khoá của dịp được nghe bao nhiêu lần so với bình thường</h3><span class="mini">0 = ngày lễ · 1 = mức nền (15–28 ngày trước)</span></div><canvas id="e-curve" height="95"></canvas><p class="mini" id="e-curve-note"></p></div>
+  <div class="grid" id="e-grid"></div>
+  <div class="two">
+    <div class="card"><div class="card-h"><h3>Bài có từ khoá dịp lễ được nghe gấp bao nhiêu lần trong dịp</h3></div><canvas id="e-kw" height="230"></canvas></div>
+    <div class="card"><div class="card-h"><h3>Thể loại × khung giờ</h3><span class="mini">lift &gt; 1 = nghe nhiều hơn trung bình</span></div><div id="e-heat"></div></div>
+  </div>
+  <div class="card"><div class="card-h"><h3>Kế hoạch cho lần tới của dịp này</h3><span class="mini">bài tăng mạnh ở các năm trước (notebook 05)</span></div><div id="e-plan"></div></div>
+</section>
+
+<!-- ═════════════ GỢI Ý HỢP TÁC ═════════════ -->
+<section id="page-line" class="page">
+  <header class="ph"><div><h1>Gợi ý hợp tác (feat)</h1><p>Chọn nghệ sĩ A → hệ thống gợi ý nên hợp tác với nghệ sĩ B nào để <b>tiếp cận nhiều khán giả nhất</b>, dựa trên fan và lượt tương tác thật trên YouTube (12 tháng gần nhất).</p></div></header>
+  <div class="toolbar card">
+    <label>Nghệ sĩ A<select id="p-art"></select></label>
+    <div class="seg" id="p-sort"></div>
+    <label>Đối tác tối thiểu <b id="p-min-v">100</b> fan<input type="range" id="p-min" min="0" max="2000" step="50" value="100"></label>
+  </div>
+  <div class="kpis" id="p-kpi"></div>
+  <div class="two">
+    <div class="card"><div class="card-h"><h3 id="p-chart-title">Top đối tác</h3></div><canvas id="p-bar" height="260"></canvas></div>
+    <div class="card"><div class="card-h"><h3>Fan mới mang lại × hợp gu</h3></div><canvas id="p-scatter" height="260"></canvas>
+      <p class="mini">→ phải: mang lại nhiều fan <b>chưa</b> nghe A · ↑ trên: gu âm nhạc gần A (dễ hợp tác, fan dễ đón nhận). Chấm xanh = 3 gợi ý đầu.</p></div>
+  </div>
+  <div class="card"><div id="p-tab"></div></div>
+  <div class="card how"><h3 style="margin-bottom:6px">Các con số được tính thế nào?</h3><ul class="mini" style="font-size:13px">
+    <li><b>Fan</b> của một nghệ sĩ = người đã comment / thêm playlist <b>≥ 2 bài khác nhau</b> của nghệ sĩ đó trong 12 tháng gần nhất.</li>
+    <li><b>Fan mới mang lại</b> = fan của B mà <b>chưa</b> là fan của A → khán giả A có thể tiếp cận thêm nhờ hợp tác.</li>
+    <li><b>Lượt tương tác</b> = tổng comment + thêm playlist vào bài của B (12 tháng) — thay cho lượt view (YouTube không công khai view theo người).</li>
+    <li><b>Fan chung</b> = người là fan cả A và B. <b>Hợp gu</b> = độ giống nhau của hai nghệ sĩ theo mô hình LightGCN (−1…1).</li>
+    <li>Kiểm chứng: các cặp có nhiều fan chung trước 05/2026 có khả năng hợp tác thật sau đó cao hơn (AUC 0,68 — notebook 06).</li></ul></div>
+</section>
+
+<!-- ═════════════ ĐÁNH GIÁ ═════════════ -->
+<section id="page-eval" class="page">
+  <header class="ph"><div><h1>Kết quả đánh giá</h1><p>Đánh giá cuốn chiếu theo tháng: chỉnh tham số trên 01–04/2026, báo cáo trên 05–10/2026.</p></div></header>
+  <div class="kpis" id="v-kpi"></div>
+  <div class="two">
+    <div class="card"><div class="card-h"><h3>HitRate@20 theo nhánh người nghe</h3></div><canvas id="v-branch" height="220"></canvas></div>
+    <div class="card"><div class="card-h"><h3>Bài mới ra vs bài cũ</h3></div><canvas id="v-newold" height="220"></canvas></div>
+  </div>
+  <div class="two">
+    <div class="card"><div class="card-h"><h3>LightGCN (notebook 03) · Recall@20</h3></div><canvas id="v-lg" height="200"></canvas></div>
+    <div></div>
+  </div>
+  <div class="card"><div class="card-h"><h3>🧠 Mô hình ngữ cảnh cá nhân (notebook 04b)</h3><span class="mini">LightGBM LambdaRank · thí nghiệm loại bỏ ngữ cảnh</span></div><div id="v-ltr"></div></div>
+  <div class="card"><div class="card-h"><h3>Hệ 3 tầng · chênh lệch ghép cặp (khoảng tin cậy 95%)</h3></div><div id="v-pairs"></div></div>
+</section>
+
+<!-- ═════════════ CÁCH HOẠT ĐỘNG ═════════════ -->
+<section id="page-how" class="page">
+  <header class="ph"><div><h1>Cách hệ thống hoạt động</h1><p>Giải thích cơ chế gợi ý, what-if, xử lý người nghe mới và cách đánh giá.</p></div></header>
+  <div id="how"></div>
+</section>
+</main>
+
+<div id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

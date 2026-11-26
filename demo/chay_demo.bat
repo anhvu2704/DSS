@@ -1,0 +1,10 @@
+@echo off
+chcp 65001 >nul
+cd /d "%~dp0"
+
+REM ── Neu thu muc du lieu KHONG nam o "G:\My Drive\BIGDATA\data_music", bo chu REM o dong duoi va sua duong dan:
+REM set DATA_DIR=D:\BIGDATA\data_music
+
+python -c "import gradio, lightgbm, pyarrow" 2>nul || python -m pip install -r requirements.txt
+python app_dss.py
+pause

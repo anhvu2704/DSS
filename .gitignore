@@ -1,0 +1,22 @@
+# Bí mật
+api_keys.txt
+*.env
+.env
+
+# Dữ liệu (lớn + chứa mã người dùng) – tải riêng, xem README mục 2
+data_music/
+*.parquet
+*.npz
+*.zip
+
+# Python / Node
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+node_modules/
+
+# Báo cáo: bản nháp cũ, file khoá của Word
+bao_cao/BaoCao_DSS_AmNhac_v2.docx
+~$*
+desktop.ini
+bao_cao/BaoCao_DSS_AmNhac.docx
